@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Espacio Educa - Estrategia Académica 2025</title>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel para JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Space Mono & Inter -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;600;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      h1,
+      h2,
+      h3,
+      .font-mono {
+        font-family: "Space Mono", monospace;
+      }
+      /* Colores de Marca definidos en Brandboard */
+      .text-brand-orange {
+        color: #f8623f;
+      }
+      .bg-brand-orange {
+        background-color: #f8623f;
+      }
+      .text-brand-blue {
+        color: #3843d0;
+      }
+      .bg-brand-blue {
+        background-color: #3843d0;
+      }
+      .text-brand-dark {
+        color: #16006d;
+      }
+      .bg-brand-dark {
+        background-color: #16006d;
+      }
+
+      .border-brand-orange {
+        border-color: #f8623f;
+      }
+      .border-brand-blue {
+        border-color: #3843d0;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      // Componente Icono Corregido para Lucide CDN
+      const Icon = ({ name, size = 24, className }) => {
+        const [iconSvg, setIconSvg] = useState(null);
+
+        useEffect(() => {
+          // Verificamos si lucide y el icono existen
+          if (
+            window.lucide &&
+            window.lucide.icons &&
+            window.lucide.icons[name]
+          ) {
+            try {
+              // API MODERNA: Usamos createElement en lugar de .toSvg()
+              const iconDef = window.lucide.icons[name];
+              const svgElement = window.lucide.createElement(iconDef);
+
+              // Ajustamos atributos de tamaño manualmente
+              svgElement.setAttribute("width", size);
+              svgElement.setAttribute("height", size);
+
+              // Combinamos clases (preservando las que lucide pone por defecto)
+              const existingClasses = svgElement.getAttribute("class") || "";
+              if (className) {
+                svgElement.setAttribute(
+                  "class",
+                  `${existingClasses} ${className}`.trim()
+                );
+              }
+
+              // Serializamos el elemento DOM a string para React
+              setIconSvg(svgElement.outerHTML);
+            } catch (err) {
+              console.error(`Error renderizando icono ${name}:`, err);
+              // Fallback simple si falla la generación
+              setIconSvg(`<span class="${className}">•</span>`);
+            }
+          }
+        }, [name, size, className]);
+
+        if (!iconSvg) return <span className={className}></span>;
+        return (
+          <span
+            dangerouslySetInnerHTML={{ __html: iconSvg }}
+            style={{ display: "inline-flex" }}
+          />
+        );
+      };
+
+      const App = () => {
+        return (
+          <div className="min-h-screen flex flex-col">
+            {/* HERO SECTION */}
+            <header className="bg-brand-dark text-white pt-12 pb-24 relative overflow-hidden">
+              {/* Background decorative element */}
+              <div className="absolute top-0 right-0 opacity-5 transform translate-x-1/4 -translate-y-1/4 pointer-events-none">
+                <Icon name="Cpu" size={400} />
+              </div>
+
+              <div className="container mx-auto px-6 relative z-10 text-center">
+                <div className="mb-10 flex justify-center">
+                  <img
+                    src="./logo.png"
+                    alt="Espacio Educa"
+                    className="h-20 md:h-24 object-contain mx-auto"
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.style.display = "none";
+                      e.target.parentElement.innerHTML =
+                        '<div class="text-[#3843D0] font-bold text-3xl font-mono tracking-tighter border-2 border-[#F8623F] p-2 inline-block px-6 py-2">[ ESPACIO EDUCA ]</div>';
+                    }}
+                  />
+                </div>
+
+                <div className="inline-block px-4 py-1 mb-6 border border-[#F8623F] rounded-full bg-[#16006D] text-[#F8623F] font-mono text-sm tracking-widest uppercase">
+                  Coordinación Académica
+                </div>
+
+                <h1 className="text-4xl md:text-6xl font-bold mb-6 tracking-tight leading-tight">
+                  ESTRATEGIA ACADÉMICA <br />
+                  <span className="text-brand-orange">2025 - 2026</span>
+                </h1>
+
+                <p className="text-lg md:text-2xl text-gray-300 max-w-3xl mx-auto font-light leading-relaxed">
+                  Transformando estudiantes en{" "}
+                  <span className="font-bold text-white bg-brand-blue px-2 py-1 rounded">
+                    Solucionadores de Problemas
+                  </span>
+                  .
+                  <br />
+                  Una nueva visión, un nuevo pensum, el mismo compromiso.
+                </p>
+              </div>
+            </header>
+
+            {/* MANIFESTO / PHILOSOPHY CARDS */}
+            <section className="pt-32 pb-16 -mt-16 container mx-auto px-6 relative z-20">
+              <div className="grid md:grid-cols-3 gap-8">
+                {/* Card 1 */}
+                <div className="bg-white p-8 rounded-2xl shadow-xl border-t-8 border-brand-orange transform hover:-translate-y-2 transition duration-300">
+                  <div className="text-brand-blue mb-6 bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center">
+                    <Icon name="Target" size={32} />
+                  </div>
+                  <h3 className="text-2xl font-bold text-brand-dark mb-3">
+                    PROYECCIÓN
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    No formamos solo para aprobar un curso. Formamos para la{" "}
+                    <strong>empleabilidad</strong>, la abstracción y la
+                    capacidad técnica real del mercado global.
+                  </p>
+                </div>
+
+                {/* Card 2 */}
+                <div className="bg-white p-8 rounded-2xl shadow-xl border-t-8 border-brand-blue transform hover:-translate-y-2 transition duration-300">
+                  <div className="text-brand-orange mb-6 bg-orange-50 w-16 h-16 rounded-full flex items-center justify-center">
+                    <Icon name="Zap" size={32} />
+                  </div>
+                  <h3 className="text-2xl font-bold text-brand-dark mb-3">
+                    VIBE CODING (IA)
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    La Inteligencia Artificial no es una adicción, es un{" "}
+                    <strong>potenciador</strong>. Enseñamos a usarla con ética
+                    para acelerar el aprendizaje y la productividad.
+                  </p>
+                </div>
+
+                {/* Card 3 */}
+                <div className="bg-white p-8 rounded-2xl shadow-xl border-t-8 border-brand-orange transform hover:-translate-y-2 transition duration-300">
+                  <div className="text-brand-blue mb-6 bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center">
+                    <Icon name="Code" size={32} />
+                  </div>
+                  <h3 className="text-2xl font-bold text-brand-dark mb-3">
+                    ALWAYS CODING
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    Menos teoría pasiva, <strong>más código</strong>.
+                    Aprendizaje basado en proyectos reales y resolución autónoma
+                    de problemas desde el día uno.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* CURRICULUM JOURNEY SECTION */}
+            <div className="text-center pt-16 pb-12">
+              <h2 className="text-3xl md:text-4xl font-bold text-brand-dark inline-block border-b-4 border-brand-orange pb-2">
+                EL NUEVO PENSUM
+              </h2>
+              <p className="text-gray-500 mt-4 font-mono">
+                Un viaje progresivo hacia la excelencia técnica
+              </p>
+            </div>
+
+            {/* BASIC COURSE */}
+            <section className="py-12 container mx-auto px-6">
+              <div className="flex flex-col lg:flex-row items-stretch gap-10 mb-16">
+                <div className="lg:w-1/3 text-center lg:text-right flex flex-col justify-center">
+                  <h3 className="text-5xl font-bold text-brand-blue mb-2 tracking-tighter">
+                    BÁSICO
+                  </h3>
+                  <p className="text-brand-orange font-mono font-bold text-xl mb-4 tracking-widest">
+                    "EL DESPERTAR"
+                  </p>
+                  <p className="text-gray-600 text-lg leading-relaxed">
+                    Objetivo: Bases sólidas, lógica algorítmica y enamoramiento
+                    temprano con resultados visuales inmediatos.
+                  </p>
+                </div>
+
+                <div className="lg:w-2/3 grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {/* Project 1 */}
+                  <div className="bg-white border-2 border-gray-100 p-6 rounded-xl hover:border-brand-blue transition-colors group relative overflow-hidden">
+                    <div className="absolute -right-4 -top-4 bg-brand-blue text-white w-16 h-16 flex items-end justify-start p-2 rounded-full font-bold text-xl group-hover:scale-110 transition">
+                      1
+                    </div>
+                    <div className="mb-4 text-brand-orange">
+                      <Icon name="Layout" size={36} />
+                    </div>
+                    <h4 className="font-bold text-brand-dark text-lg mb-2">
+                      Clon Profesional
+                    </h4>
+                    <div className="flex gap-2 mb-3">
+                      <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded font-mono">
+                        HTML5
+                      </span>
+                      <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded font-mono">
+                        CSS3
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-600">
+                      Replicar una página real. Estructura semántica, diseño
+                      fiel y primeros pasos en Git.
+                    </p>
+                  </div>
+
+                  {/* Project 2 */}
+                  <div className="bg-white border-2 border-gray-100 p-6 rounded-xl hover:border-brand-blue transition-colors group relative overflow-hidden">
+                    <div className="absolute -right-4 -top-4 bg-brand-blue text-white w-16 h-16 flex items-end justify-start p-2 rounded-full font-bold text-xl group-hover:scale-110 transition">
+                      2
+                    </div>
+                    <div className="mb-4 text-brand-orange">
+                      <Icon name="Gamepad2" size={36} />
+                    </div>
+                    <h4 className="font-bold text-brand-dark text-lg mb-2">
+                      Algoritmo Ahorcado
+                    </h4>
+                    <div className="flex gap-2 mb-3">
+                      <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded font-mono">
+                        JS Logic
+                      </span>
+                      <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded font-mono">
+                        Arrays
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-600">
+                      Lógica pura de programación. Condicionales, ciclos y
+                      control de flujo del juego.
+                    </p>
+                  </div>
+
+                  {/* Project 3 */}
+                  <div className="bg-white border-2 border-gray-100 p-6 rounded-xl hover:border-brand-blue transition-colors group relative overflow-hidden">
+                    <div className="absolute -right-4 -top-4 bg-brand-blue text-white w-16 h-16 flex items-end justify-start p-2 rounded-full font-bold text-xl group-hover:scale-110 transition">
+                      3
+                    </div>
+                    <div className="mb-4 text-brand-orange">
+                      <Icon name="Music" size={36} />
+                    </div>
+                    <h4 className="font-bold text-brand-dark text-lg mb-2">
+                      Web App: Música
+                    </h4>
+                    <div className="flex gap-2 mb-3">
+                      <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded font-mono">
+                        DOM
+                      </span>
+                      <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded font-mono">
+                        Eventos
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-600">
+                      Reproductor interactivo. Manipulación del DOM, gestión de
+                      estado y eventos.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* ADVANCED COURSE */}
+            <section className="py-20 bg-brand-dark text-white relative">
+              <div className="container mx-auto px-6 relative z-10">
+                <div className="flex flex-col lg:flex-row-reverse items-stretch gap-10">
+                  <div className="lg:w-1/3 text-center lg:text-left flex flex-col justify-center">
+                    <h3 className="text-5xl font-bold text-white mb-2 tracking-tighter">
+                      AVANZADO
+                    </h3>
+                    <p className="text-brand-orange font-mono font-bold text-xl mb-4 tracking-widest">
+                      "EL PROFESIONAL"
+                    </p>
+                    <p className="text-gray-300 text-lg leading-relaxed">
+                      Objetivo: Un único <strong>producto evolutivo</strong>{" "}
+                      (Sistema de Cartas) que simula un entorno laboral real.
+                      Exigencia alta.
+                    </p>
+                  </div>
+
+                  <div className="lg:w-2/3 grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {/* Feature 1 */}
+                    <div className="bg-white/5 border border-white/10 p-6 rounded-xl hover:bg-white/10 transition-colors backdrop-blur-sm">
+                      <div className="text-brand-orange font-mono text-xs mb-2">
+                        FASE 1
+                      </div>
+                      <div className="mb-4 text-brand-orange">
+                        <Icon name="Database" size={36} />
+                      </div>
+                      <h4 className="font-bold text-white text-lg mb-2">
+                        CRUD Inventario
+                      </h4>
+                      <p className="text-xs text-gray-400 font-mono mb-3">
+                        React • Arquitectura • Vercel
+                      </p>
+                      <p className="text-sm text-gray-300">
+                        Gestión completa de datos. Creación, lectura y edición
+                        de cartas. Despliegue en producción.
+                      </p>
+                    </div>
+
+                    {/* Feature 2 */}
+                    <div className="bg-white/5 border border-white/10 p-6 rounded-xl hover:bg-white/10 transition-colors backdrop-blur-sm">
+                      <div className="text-brand-orange font-mono text-xs mb-2">
+                        FASE 2
+                      </div>
+                      <div className="mb-4 text-brand-orange">
+                        <Icon name="Swords" size={36} />
+                      </div>
+                      <h4 className="font-bold text-white text-lg mb-2">
+                        Lógica de Combate
+                      </h4>
+                      <p className="text-xs text-gray-400 font-mono mb-3">
+                        Algoritmos • POO • Reglas
+                      </p>
+                      <p className="text-sm text-gray-300">
+                        Motor de batalla complejo. Diagramas de flujo, corridas
+                        en frío y lógica de negocio.
+                      </p>
+                    </div>
+
+                    {/* Feature 3 */}
+                    <div className="bg-white/5 border border-white/10 p-6 rounded-xl hover:bg-white/10 transition-colors backdrop-blur-sm">
+                      <div className="text-brand-orange font-mono text-xs mb-2">
+                        FASE 3
+                      </div>
+                      <div className="mb-4 text-brand-orange">
+                        <Icon name="Bot" size={36} />
+                      </div>
+                      <h4 className="font-bold text-white text-lg mb-2">
+                        Generador IA
+                      </h4>
+                      <p className="text-xs text-gray-400 font-mono mb-3">
+                        APIs • Async/Await • JSON
+                      </p>
+                      <p className="text-sm text-gray-300">
+                        Integración real de IA para generar contenido (cartas
+                        únicas) automáticamente.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* METHODOLOGY SECTION */}
+            <section className="py-20 container mx-auto px-6">
+              <div className="bg-white rounded-3xl p-8 md:p-12 shadow-2xl border-l-8 border-brand-blue flex flex-col md:flex-row gap-12 items-center">
+                <div className="md:w-1/3">
+                  <h2 className="text-4xl font-bold text-brand-dark mb-4">
+                    METODOLOGÍA <br /> & CULTURA
+                  </h2>
+                  <p className="text-gray-600">
+                    No solo enseñamos tecnología, enseñamos a trabajar en la
+                    industria tecnológica.
+                  </p>
+                </div>
+
+                <div className="md:w-2/3 grid md:grid-cols-2 gap-8 w-full">
+                  <div className="flex items-start gap-4">
+                    <div className="bg-brand-blue/10 p-2 rounded-lg text-brand-blue mt-1">
+                      <Icon name="CheckCircle2" size={24} />
+                    </div>
+                    <div>
+                      <strong className="text-brand-dark block text-lg mb-1">
+                        Milestones vs Exámenes
+                      </strong>
+                      <span className="text-gray-600 text-sm">
+                        Evaluamos entregas progresivas de código funcional. O
+                        funciona o no funciona.
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-4">
+                    <div className="bg-brand-orange/10 p-2 rounded-lg text-brand-orange mt-1">
+                      <Icon name="Mic" size={24} />
+                    </div>
+                    <div>
+                      <strong className="text-brand-dark block text-lg mb-1">
+                        Defensas Orales
+                      </strong>
+                      <span className="text-gray-600 text-sm">
+                        Fomentamos la comunicación. El alumno debe saber
+                        "vender" y explicar su código.
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-4">
+                    <div className="bg-brand-blue/10 p-2 rounded-lg text-brand-blue mt-1">
+                      <Icon name="CalendarClock" size={24} />
+                    </div>
+                    <div>
+                      <strong className="text-brand-dark block text-lg mb-1">
+                        El "Weekly"
+                      </strong>
+                      <span className="text-gray-600 text-sm">
+                        Reflexión semanal inspirada en Scrum: ¿Qué hice? ¿Qué me
+                        bloqueó?
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-4">
+                    <div className="bg-brand-orange/10 p-2 rounded-lg text-brand-orange mt-1">
+                      <Icon name="TrendingUp" size={24} />
+                    </div>
+                    <div>
+                      <strong className="text-brand-dark block text-lg mb-1">
+                        Exigencia Profesional
+                      </strong>
+                      <span className="text-gray-600 text-sm">
+                        75% de asistencia mínima y repositorios de GitHub al día
+                        son obligatorios.
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* FOOTER */}
+            <footer className="bg-gray-100 py-12 border-t border-gray-200 mt-auto">
+              <div className="container mx-auto px-6 text-center">
+                <div className="flex justify-center items-center gap-2 mb-6 opacity-80 hover:opacity-100 transition">
+                  <span className="font-mono text-brand-orange font-bold text-2xl">
+                    [
+                  </span>
+                  <span className="font-mono text-brand-blue font-bold text-2xl tracking-tighter">
+                    ESPACIO EDUCA
+                  </span>
+                  <span className="font-mono text-brand-orange font-bold text-2xl">
+                    ]
+                  </span>
+                </div>
+                <p className="text-gray-500 font-medium">
+                  Coordinación Académica © 2025
+                </p>
+                <p className="text-gray-400 text-sm mt-2 max-w-md mx-auto">
+                  Documento oficial de estrategia para uso interno y
+                  presentación a aliados.
+                  <br />
+                  Juntos construimos el futuro tecnológico de Venezuela.
+                </p>
+              </div>
+            </footer>
+          </div>
+        );
+      };
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
